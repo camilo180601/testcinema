@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cinema-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cinema-api
+  template:
+    metadata:
+      labels:
+        app: cinema-api
+    spec:
+      containers:
+        - name: api
+          image: your-registry/cinema-api:latest
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+              name: cinema-config
+          env:
+            - name: DB_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: cinema-secrets
+                  key: DB_PASS
+            - name: TMDB_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cinema-secrets
+                  key: TMDB_API_KEY
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cinema-secrets
+stringData:
+  DB_PASS: "secret"
+  TMDB_API_KEY: "REEMPLAZA_AQUI"
